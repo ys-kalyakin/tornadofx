@@ -55,8 +55,10 @@ class AuditLogged(val entry: String) : FXEvent(runOn = RunOn.BackgroundThread)
 ## Скоупы
 
 События можно отправлять в конкретный `Scope`, чтобы компоненты из разных
-скоупов не получали чужие события: `fire(event, scope)`. События без скоупа
-доставляются во все скоупы.
+скоупов не получали чужие события. Задайте скоуп при создании события:
+`fire(CustomerSelected(customer, scope))`, где
+`class CustomerSelected(val customer: Customer, scope: Scope) : FXEvent(scope = scope)`.
+События без скоупа доставляются во все скоупы.
 
 ## Когда использовать EventBus
 

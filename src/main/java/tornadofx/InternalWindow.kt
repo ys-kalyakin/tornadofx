@@ -177,6 +177,7 @@ class InternalWindow(icon: Node?, modal: Boolean, escapeClosesWindow: Boolean, c
     }
 
     fun close() {
+        titleProperty.unbind()
         coverNode.uiComponent<UIComponent>()?.muteDocking = true
 
         coverNode.removeFromParent()

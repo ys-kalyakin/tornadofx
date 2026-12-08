@@ -69,6 +69,8 @@ open class Rest : Controller() {
     fun get(path: String, data: JsonValue? = null, processor: (Request) -> Unit = {}) = execute(GET, path, data, processor)
     fun get(path: String, data: JsonModel, processor: (Request) -> Unit = {}) = get(path, JsonBuilder().apply { data.toJSON(this) }.build(), processor)
 
+    fun head(path: String, processor: (Request) -> Unit = {}) = execute(HEAD, path, null, processor)
+
     fun put(path: String, data: JsonValue? = null, processor: (Request) -> Unit = {}) = execute(PUT, path, data, processor)
     fun put(path: String, data: JsonModel, processor: (Request) -> Unit = {}) = put(path, JsonBuilder().apply { data.toJSON(this) }.build(), processor)
     fun put(path: String, data: InputStream, processor: (Request) -> Unit = {}) = execute(PUT, path, data, processor)
@@ -140,7 +142,7 @@ open class Rest : Controller() {
     }
 
     interface Request {
-        enum class Method { GET, PUT, POST, DELETE, PATCH }
+        enum class Method { GET, HEAD, PUT, POST, DELETE, PATCH }
 
         val seq: Long
         val method: Method
@@ -170,7 +172,8 @@ open class Rest : Controller() {
         fun text(): String?
         fun consume(): Response
         val headers: Map<String, List<String>>
-        fun header(name: String): String? = headers.get(name)?.first()
+        @Suppress("UNNECESSARY_SAFE_CALL")
+        fun header(name: String): String? = headers.entries.firstOrNull { it.key?.equals(name, true) == true }?.value?.firstOrNull()
         fun list(): JsonArray {
             try {
                 val content = text()
@@ -216,7 +219,7 @@ open class Rest : Controller() {
 
         fun content(): InputStream
         fun bytes(): ByteArray
-        fun ok() = statusCode == 200
+        fun ok() = statusCode in 200..299
     }
 }
 
@@ -243,9 +246,10 @@ internal fun MessageDigest.concat(vararg values: String): String {
     return digest().hex
 }
 
+@Suppress("UNNECESSARY_SAFE_CALL")
 val Rest.Response.digestParams: Map<String, String>? get() {
     fun String.clean() = trim('\t', ' ', '"')
-    return headers["WWW-Authenticate"]?.first { it.startsWith("Digest ") }
+    return headers.entries.firstOrNull { it.key?.equals("WWW-Authenticate", true) == true }?.value?.firstOrNull { it.startsWith("Digest ") }
             ?.substringAfter("Digest ")
             ?.split(",")
             ?.associate {
@@ -402,6 +406,7 @@ open class HttpClientEngine(val rest: Rest) : Rest.Engine() {
     }
 
     override fun reset() {
+        if (::client.isInitialized) client.close()
         client = HttpClientBuilder.create().build()
         context = HttpClientContext.create()
     }
@@ -417,6 +422,7 @@ class HttpClientRequest(val engine: HttpClientEngine, val client: CloseableHttpC
     override fun reset() {
         request = when (method) {
             GET -> HttpGet(uri)
+            HEAD -> HttpHead(uri)
             PUT -> HttpPut(uri)
             POST -> HttpPost(uri)
             DELETE -> HttpDelete(uri)
@@ -512,7 +518,7 @@ class HttpClientResponse(override val request: HttpClientRequest, val response: 
         }
     }
 
-    override val headers get() = response.headers.associate { it.name to listOf(it.value) }
+    override val headers get() = response.headers.groupBy({ it.name }, { it.value })
 }
 
 inline fun <reified T : JsonModel> JsonObject.toModel(): T {
@@ -586,6 +592,7 @@ class DigestAuthContext(val username: String, val password: String) : AuthContex
         val QuotedStringParameters = listOf("username", "realm", "nonce", "uri", "response", "cnonce", "opaque")
     }
 
+    @Synchronized
     override fun interceptRequest(request: Rest.Request) {
         if (nonce.isNotBlank() && request.getHeader("Authorization") == null) {
             request.addHeader("Authorization", generateAuthHeader(request, null))
@@ -594,11 +601,12 @@ class DigestAuthContext(val username: String, val password: String) : AuthContex
 
     private fun generateCnonce(digest: MessageDigest) = digest.concat(System.nanoTime().toString())
 
+    @Synchronized
     override fun interceptResponse(response: Rest.Response): Rest.Response {
         extractNextNonce(response)
         if (response.statusCode != 401 || response.request.properties["Authorization-Retried"] != null) return response
         val params = response.digestParams
-        if (params != null && params["stale"]?.toBoolean() != false) {
+        if (params != null && params["stale"]?.trim('"')?.toBoolean() != false) {
             FX.log.fine { "Digest Challenge: $params" }
             algorithm = params["algorithm"] ?: "MD5"
             digest = MessageDigest.getInstance(algorithm.removeSuffix("-sess"))
@@ -624,7 +632,7 @@ class DigestAuthContext(val username: String, val password: String) : AuthContex
                 val (name, value) = it.split("=", limit = 2)
                 name to value
             }
-            val nextNonce = params["nextnonce"]
+            val nextNonce = params["nextnonce"]?.trim('"')
             if (nextNonce != null) {
                 nonceCounter.set(0)
                 nonce = nextNonce
@@ -634,8 +642,9 @@ class DigestAuthContext(val username: String, val password: String) : AuthContex
 
     private fun generateAuthHeader(request: Rest.Request, response: Rest.Response?): String {
         val cnonce = generateCnonce(digest)
-        val path = request.uri.path
-        val nc = Integer.toHexString(nonceCounter.incrementAndGet().toInt()).padStart(8, '0')
+        val path = request.uri.rawPath + (request.uri.rawQuery?.let { "?$it" } ?: "")
+        val useQop = qop.isNotEmpty()
+        val nc = if (useQop) Integer.toHexString(nonceCounter.incrementAndGet().toInt()).padStart(8, '0') else ""
 
         val ha1 = when (algorithm) {
             "MD5-sess" -> digest.concat(digest.concat(username, realm, password), nonce, cnonce)
@@ -645,20 +654,25 @@ class DigestAuthContext(val username: String, val password: String) : AuthContex
             "auth-int" -> digest.concat(request.method.name, path, digest.concat(response?.text() ?: ""))
             else -> digest.concat(request.method.name, path)
         }
-        val encoded = when (qop) {
-            "auth", "auth-int" -> digest.concat(ha1, nonce, nonceCounter.incrementAndGet().toString(), cnonce, qop, ha2)
-            else -> digest.concat(ha1, nonce, ha2)
+        val encoded = if (useQop) {
+            digest.concat(ha1, nonce, nc, cnonce, qop, ha2)
+        } else {
+            digest.concat(ha1, nonce, ha2)
         }
-        val authParams = mapOf(
+        val authParams = linkedMapOf(
                 "username" to username,
                 "realm" to realm,
                 "nonce" to nonce,
                 "uri" to path,
                 "response" to encoded,
                 "opaque" to opaque,
-                "algorithm" to algorithm,
-                "nc" to nc
+                "algorithm" to algorithm
         )
+        if (useQop) {
+            authParams["qop"] = qop
+            authParams["nc"] = nc
+            authParams["cnonce"] = cnonce
+        }
 
         val header = "Digest " + authParams.map {
             val q = if (it.key in QuotedStringParameters) "\"" else ""

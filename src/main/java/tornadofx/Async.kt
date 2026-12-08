@@ -18,6 +18,10 @@ import java.util.concurrent.*
 import java.util.concurrent.atomic.AtomicLong
 import java.util.logging.Level
 import java.util.logging.Logger
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
+import kotlin.coroutines.intrinsics.startCoroutineUninterceptedOrReturn
 
 internal val log = Logger.getLogger("tornadofx.async")
 internal val dummyUncaughtExceptionHandler = Thread.UncaughtExceptionHandler { t, e -> log.log(Level.WARNING, e) { "Exception in ${t?.name ?: "?"}: ${e?.message ?: "?"}" } }
@@ -100,7 +104,47 @@ fun terminateAsyncExecutors(timeoutMillis: Long) {
  */
 fun <T> task(taskStatus: TaskStatus? = null, func: suspend FXTask<*>.() -> T): Task<T> = task(daemon = false, taskStatus = taskStatus, func = func)
 
-fun <T> task(daemon: Boolean = false, taskStatus: TaskStatus? = null, func: suspend FXTask<*>.() -> T): Task<T> = coroutineTask(daemon, taskStatus, func)
+private val coroutinesAvailable: Boolean by lazy {
+    try {
+        Class.forName("kotlinx.coroutines.Job", false, FXTask::class.java.classLoader)
+        true
+    } catch (_: ClassNotFoundException) {
+        false
+    }
+}
+
+fun <T> task(daemon: Boolean = false, taskStatus: TaskStatus? = null, func: suspend FXTask<*>.() -> T): Task<T> =
+        if (coroutinesAvailable) coroutineTask(daemon, taskStatus, func)
+        else classicTask(daemon, taskStatus, func)
+
+/**
+ * Classic task path for consumers that do not declare kotlinx-coroutines.
+ * The body cannot suspend because there is no coroutine dispatcher present.
+ */
+private fun <T> classicTask(daemon: Boolean, status: TaskStatus?, func: suspend FXTask<*>.() -> T): Task<T> {
+    val fxTask = FXTask(status, func = { invokeSuspendingBody(this, func) })
+    fxTask.setOnFailed {
+        (Thread.getDefaultUncaughtExceptionHandler() ?: dummyUncaughtExceptionHandler)
+                .uncaughtException(Thread.currentThread(), fxTask.exception)
+    }
+    if (daemon) tfxDaemonThreadPool.execute(fxTask) else tfxThreadPool.execute(fxTask)
+    return fxTask
+}
+
+private fun <T> invokeSuspendingBody(receiver: FXTask<*>, func: suspend FXTask<*>.() -> T): T {
+    val completion = object : Continuation<T> {
+        override val context = EmptyCoroutineContext
+        override fun resumeWith(result: Result<T>) {
+            result.getOrThrow()
+        }
+    }
+    val result = func.startCoroutineUninterceptedOrReturn(receiver, completion)
+    if (result === COROUTINE_SUSPENDED) {
+        throw IllegalStateException("Suspend task bodies require kotlinx-coroutines on the classpath")
+    }
+    @Suppress("UNCHECKED_CAST")
+    return result as T
+}
 
 fun <T> runAsync(status: TaskStatus? = null, func: suspend FXTask<*>.() -> T) = task(status, func)
 

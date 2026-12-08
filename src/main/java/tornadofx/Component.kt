@@ -335,8 +335,9 @@ abstract class Component : Configurable {
 
     @Suppress("UNCHECKED_CAST")
     inline fun <reified T : FXEvent> unsubscribe(noinline action: EventContext.(T) -> Unit) {
-        subscribedEvents.computeIfPresent(T::class) { _, list -> list.filter { it.action == action } }
-        FX.eventbus.unsubscribe(action)
+        val registrations = subscribedEvents[T::class].orEmpty().filter { it.originalAction == action }
+        subscribedEvents.computeIfPresent(T::class) { _, list -> list.filterNot { it in registrations } }
+        registrations.forEach { it.unsubscribe() }
     }
 
     fun <T : FXEvent> fire(event: T) {
@@ -1060,6 +1061,7 @@ abstract class UIComponent(viewTitle: String? = "", icon: Node? = null) : Compon
                 }
 
                 setOnHidden {
+                    titleProperty().unbind()
                     modalStage = null
                     callOnUndock()
                 }
@@ -1089,13 +1091,18 @@ abstract class UIComponent(viewTitle: String? = "", icon: Node? = null) : Compon
             return
         }
 
-        (modalStage ?: currentStage)?.apply {
-            close()
+        if (modalStage != null) {
+            modalStage?.close()
             modalStage = null
+            return
         }
-        owningTab?.apply {
-            tabPane?.tabs?.remove(this)
+
+        owningTab?.let { tab ->
+            tab.tabPane?.tabs?.remove(tab)
+            return
         }
+
+        currentStage?.close()
     }
 
     val owningTab: Tab? get() = properties["tornadofx.tab"] as? Tab

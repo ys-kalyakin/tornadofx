@@ -35,11 +35,14 @@ class FXEventRegistration(override val eventType: KClass<out FXEvent>,
                           private val maxCount: Long? = null,
                           private val anAction: EventContext.(FXEvent) -> Unit) : EventRegistration {
 
+    @PublishedApi
+    internal val originalAction = anAction
+
     private val invocationCount = AtomicLong()
 
     override val action: EventContext.(FXEvent) -> Unit = {
         if (maxCount == null || invocationCount.getAndIncrement() < maxCount) {
-            anAction.invoke(this, it)
+            originalAction.invoke(this, it)
         } else {
             this@FXEventRegistration.unsubscribe()
         }

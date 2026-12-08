@@ -243,17 +243,6 @@ open class Workspace(title: String = "Workspace", navigationMode: NavigationMode
         navigationModeProperty.addListener { _, ov, nv -> navigationModeChanged(ov, nv) }
         tabContainer.tabs.onChange { change ->
             while (change.next()) {
-                if (change.wasRemoved()) {
-                    change.removed.forEach {
-                        if (it == dockedComponent) {
-                            titleProperty.unbind()
-                            refreshButton.disableProperty().unbind()
-                            saveButton.disableProperty().unbind()
-                            createButton.disableProperty().unbind()
-                            deleteButton.disableProperty().unbind()
-                        }
-                    }
-                }
                 if (change.wasAdded()) {
                     change.addedSubList.forEach {
                         it.content.properties["tornadofx.tab"] = it
@@ -269,6 +258,11 @@ open class Workspace(title: String = "Workspace", navigationMode: NavigationMode
             }
             if (oldCmp != newCmp) oldCmp?.callOnUndock()
             if (newCmp == null) {
+                titleProperty.unbind()
+                refreshButton.disableProperty().unbind()
+                saveButton.disableProperty().unbind()
+                createButton.disableProperty().unbind()
+                deleteButton.disableProperty().unbind()
                 headingContainer.children.clear()
                 clearDynamicComponents()
                 dockedComponentProperty.value = null

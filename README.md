@@ -82,14 +82,14 @@ You also need a full rebuild of your code after a version upgrade. If you run in
 <dependency>
     <groupId>io.github.ys-kalyakin</groupId>
     <artifactId>tornadofx</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.1</version>
 </dependency>
 ```
 
 ### Gradle
 
 ```groovy
-implementation 'io.github.ys-kalyakin:tornadofx:2.0.0'
+implementation 'io.github.ys-kalyakin:tornadofx:2.1.1'
 ```
 
 ### Snapshots

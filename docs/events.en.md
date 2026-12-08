@@ -53,7 +53,10 @@ class AuditLogged(val entry: String) : FXEvent(runOn = RunOn.BackgroundThread)
 ## Scoped events
 
 Events can be fired into a specific `Scope`, so components in different scopes
-do not cross-deliver: `fire(event, scope)`. Unscoped events reach all scopes.
+do not cross-deliver. Give the event a scope when you create it:
+`fire(CustomerSelected(customer, scope))`, with
+`class CustomerSelected(val customer: Customer, scope: Scope) : FXEvent(scope = scope)`.
+Unscoped events reach all scopes.
 
 ## When to use the EventBus
 

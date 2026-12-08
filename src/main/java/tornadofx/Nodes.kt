@@ -340,7 +340,7 @@ fun <T> TreeTableView<T>.bindSelected(property: Property<T>) {
 fun <T> TreeTableView<T>.bindSelected(model: ItemViewModel<T>) = this.bindSelected(model.itemProperty)
 
 class TableColumnCellCache<T>(private val cacheProvider: (T) -> Node) {
-    private val store = mutableMapOf<T, Node>()
+    private val store = WeakHashMap<T, Node>()
     fun getOrCreateNode(value: T) = store.getOrPut(value) { cacheProvider(value) }
 }
 

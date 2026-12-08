@@ -1,8 +1,10 @@
 package tornadofx.tests
 
+import javafx.collections.FXCollections
 import org.junit.jupiter.api.Test
 import tornadofx.*
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -168,6 +170,15 @@ class CollectionsTest {
 
         assertFalse(result)
         assertEquals(listOf(0, 1, 2, 3, 4), list)
+    }
+
+    @Test
+    fun testSwapWithMissingItemLeavesObservableListUnchanged() {
+        val list = FXCollections.observableArrayList("a", "b", "c")
+
+        assertFailsWith<IndexOutOfBoundsException> { list.swap("missing", "c") }
+
+        assertEquals(listOf("a", "b", "c"), list)
     }
 
     @Test

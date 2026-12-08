@@ -71,6 +71,19 @@ class RestClientTest {
                     Thread.sleep(3000)
                     exchange.sendResponseHeaders(200, -1)
                 }
+
+                createContext("/headers") { exchange ->
+                    exchange.responseHeaders.add("Content-Type", "application/json")
+                    exchange.responseHeaders.add("Set-Cookie", "first=1")
+                    exchange.responseHeaders.add("Set-Cookie", "second=2")
+                    exchange.sendResponseHeaders(200, -1)
+                    exchange.close()
+                }
+
+                createContext("/head") { exchange ->
+                    exchange.sendResponseHeaders(200, -1)
+                    exchange.close()
+                }
                 start()
             }
         }
@@ -134,6 +147,34 @@ class RestClientTest {
         }
         val result = secure.post("/secure", JsonBuilder().add("name", "test").build()).one()
         Assert.assertEquals(true, result.boolean("authenticated"))
+    }
+
+    @Test
+    fun testResponseHeadersAreCaseInsensitiveAndKeepRepeatedValues() {
+        val client = Rest().apply {
+            baseURI = "http://localhost:8954"
+            engine = HttpClientEngine(this)
+        }
+
+        val response = client.get("/headers")
+        try {
+            Assert.assertEquals("application/json", response.header("content-type"))
+            val cookies = response.headers.entries.firstOrNull { it.key.equals("Set-Cookie", true) }?.value
+            Assert.assertEquals(2, cookies?.size)
+        } finally {
+            response.consume()
+        }
+    }
+
+    @Test
+    fun testHead() {
+        val response = api.head("/head")
+        try {
+            Assert.assertTrue(response.ok())
+            Assert.assertEquals(200, response.statusCode)
+        } finally {
+            response.consume()
+        }
     }
 
     @Test

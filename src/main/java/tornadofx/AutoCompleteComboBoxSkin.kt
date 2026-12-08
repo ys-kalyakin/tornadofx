@@ -17,6 +17,9 @@ import javafx.util.Callback
  * Accept in parameter a callback to create the autocomplete list based on input text
  * Default filter use the string produced by the converter of combobox and search with contains ignore case the occurrence of typed text
  * @param automaticPopupWidth Use the width required to display all content. Default: true
+ *
+ * Call this before the ComboBox is shown. Replacing the skin of an already
+ * shown ComboBox leaves a JavaFX 21 popup focus listener behind on some JDKs.
  */
 fun <T> ComboBox<T>.makeAutocompletable(automaticPopupWidth: Boolean = true, autoCompleteFilter: ((String) -> List<T>)? = null) {
     skin = AutoCompleteComboBoxSkin(this, autoCompleteFilter, automaticPopupWidth)

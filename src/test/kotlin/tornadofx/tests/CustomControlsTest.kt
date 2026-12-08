@@ -89,12 +89,14 @@ class CustomControlsTest {
 
     @Test
     fun autocomplete_filters_suggestions_on_typing() {
-        val box = ComboBox(FXCollections.observableArrayList("apple", "apricot", "banana")).apply { isEditable = true }
+        val box = ComboBox(FXCollections.observableArrayList("apple", "apricot", "banana")).apply {
+            isEditable = true
+            makeAutocompletable()
+        }
 
         FxToolkit.setupFixture {
             primaryStage.scene = Scene(VBox().apply { add(box) })
             primaryStage.show()
-            box.makeAutocompletable()
         }
 
         FxRobot().apply {

@@ -367,7 +367,14 @@ fun <T> MutableList<T>.swap(indexOne: Int, indexTwo: Int) {
 /**
  * Swaps the index position of two items
  */
-fun <T> MutableList<T>.swap(itemOne: T, itemTwo: T) = swap(indexOf(itemOne), indexOf(itemTwo))
+fun <T> MutableList<T>.swap(itemOne: T, itemTwo: T) {
+    val indexOne = indexOf(itemOne)
+    val indexTwo = indexOf(itemTwo)
+    if (indexOne < 0 || indexTwo < 0) {
+        throw IndexOutOfBoundsException("Cannot swap items that are not in the list")
+    }
+    swap(indexOne, indexTwo)
+}
 
 /**
  * Bind this list to the given observable list by converting them into the correct type via the given converter.

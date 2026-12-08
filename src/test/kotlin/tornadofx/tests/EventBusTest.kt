@@ -138,6 +138,36 @@ class EventBusTest {
     }
 
     @Test
+    fun `component unsubscribe removes only the requested action and keeps it removed after redock`() {
+        val calls = mutableListOf<String>()
+        val view = object : View() {
+            val onA: EventContext.(ScopeProbeEvent) -> Unit = { calls += "a" }
+            val onB: EventContext.(OtherProbeEvent) -> Unit = { calls += "b" }
+
+            init {
+                subscribe<ScopeProbeEvent>(action = onA)
+                subscribe<OtherProbeEvent>(action = onB)
+            }
+
+            override val root = vbox {}
+        }
+
+        view.callOnDock()
+        view.unsubscribe(view.onA)
+        view.callOnUndock()
+        view.callOnDock()
+
+        view.fire(ScopeProbeEvent())
+        view.fire(OtherProbeEvent())
+
+        assertEquals(listOf("b"), calls)
+        assertTrue(view.subscribedEvents[ScopeProbeEvent::class].isNullOrEmpty())
+        assertEquals(1, view.subscribedEvents[OtherProbeEvent::class]?.size)
+
+        view.callOnUndock()
+    }
+
+    @Test
     fun `cleanup preserves delivery to valid subscribers and excludes invalidated ones`() {
         val bus = EventBus()
         val selfRemovingReceived = AtomicInteger(0)

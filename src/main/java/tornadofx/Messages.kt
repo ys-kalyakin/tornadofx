@@ -34,7 +34,7 @@ object FXResourceBundleControl : ResourceBundle.Control() {
                 stream?.use { FXPropertyResourceBundle(InputStreamReader(it, StandardCharsets.UTF_8)) }
             }
             else -> throw IllegalArgumentException("unknown format: $format")
-        }!!
+        }
     }
 }
 

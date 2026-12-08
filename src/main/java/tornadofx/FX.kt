@@ -656,12 +656,18 @@ fun EventTarget.getChildList(): MutableList<Node>? = when (this) {
 
 @Suppress("UNCHECKED_CAST", "PLATFORM_CLASS_MAPPED_TO_KOTLIN")
 private fun Parent.getChildrenReflectively(): MutableList<Node>? {
-    val getter = this.javaClass.findMethodByName("getChildren")
-    if (getter != null && java.util.List::class.java.isAssignableFrom(getter.returnType)) {
+    val getter = this.javaClass.findMethodByName("getChildren") ?: return null
+    if (!java.util.List::class.java.isAssignableFrom(getter.returnType)) return null
+    return try {
         getter.isAccessible = true
-        return getter.invoke(this) as MutableList<Node>
+        @Suppress("UNCHECKED_CAST")
+        getter.invoke(this) as MutableList<Node>
+    } catch (_: ReflectiveOperationException) {
+        null
+    } catch (_: RuntimeException) {
+        // JavaFX modules do not open javafx.scene, so protected getChildren is inaccessible.
+        null
     }
-    return null
 }
 
 var Window.aboutToBeShown: Boolean

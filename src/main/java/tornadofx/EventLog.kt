@@ -4,4 +4,5 @@ class MessageEvent(val message: String, val severity: ValidationSeverity) : FXEv
     enum class Severity { Info, Warning, Error }
 }
 
+@Deprecated("EventLogView was never implemented")
 class EventLogView

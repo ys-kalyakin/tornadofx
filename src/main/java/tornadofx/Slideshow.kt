@@ -69,17 +69,22 @@ class Slideshow(val scope: Scope = FX.defaultScope, defaultTimeout: Duration? = 
 
     private fun listenForNextSlide() {
         currentSlideProperty.onChange { slide ->
-            slide?.timeout?.let { timeout ->
+            task?.cancel()
+            task = null
+            val timeout = slide?.timeout
+            if (timeout != null) {
                 if (timer == null) {
-                    timer = Timer("SlideshowTimer${this@Slideshow}")
+                    timer = Timer("SlideshowTimer${this@Slideshow}", true)
                 }
-                task?.cancel()
                 task = timerTask {
                     runLater {
                         next()
                     }
                 }
                 timer!!.schedule(task, timeout.toMillis().toLong())
+            } else {
+                timer?.cancel()
+                timer = null
             }
         }
     }
@@ -91,6 +96,12 @@ class Slideshow(val scope: Scope = FX.defaultScope, defaultTimeout: Duration? = 
                     if (nextKey.match(it)) next()
                     else if (previousKey.match(it)) previous()
                 }
+            }
+            if (it == null) {
+                task?.cancel()
+                task = null
+                timer?.cancel()
+                timer = null
             }
         }
     }

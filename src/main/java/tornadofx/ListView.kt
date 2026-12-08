@@ -17,6 +17,7 @@ import javafx.scene.input.MouseEvent
 import javafx.util.Callback
 import tornadofx.FX.IgnoreParentBuilder.No
 import tornadofx.FX.IgnoreParentBuilder.Once
+import java.util.WeakHashMap
 import kotlin.reflect.KClass
 
 
@@ -54,7 +55,7 @@ fun <T> ListView<T>.onUserDelete(action: (T) -> Unit) {
 }
 
 class ListCellCache<T>(private val cacheProvider: (T) -> Node) {
-    private val store = mutableMapOf<T, Node>()
+    private val store = WeakHashMap<T, Node>()
     fun getOrCreateNode(value: T) = store.getOrPut(value, { cacheProvider(value) })
 }
 

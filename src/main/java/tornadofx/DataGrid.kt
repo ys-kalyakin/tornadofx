@@ -99,7 +99,7 @@ class DataGrid<T>(items: ObservableList<T>) : Control() {
 
     private val FACTORY = StyleablePropertyFactory<DataGrid<T>>(Control.getClassCssMetaData())
 
-    internal var graphicCache = mutableMapOf<T, Node>()
+    internal var graphicCache = WeakHashMap<T, Node>()
 
     val itemsProperty = SimpleListProperty<T>(this, "items", items)
     var items: ObservableList<T> get() = itemsProperty.get(); set(value) = itemsProperty.set(value)

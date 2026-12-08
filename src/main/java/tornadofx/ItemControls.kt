@@ -779,8 +779,8 @@ class RowExpanderPane(val tableRow: TableRow<*>, val expanderColumn: ExpanderCol
 }
 
 class ExpanderColumn<S>(private val expandedNodeCallback: RowExpanderPane.(S) -> Unit) : TableColumn<S, Boolean>() {
-    private val expandedNodeCache = HashMap<S, Node>()
-    private val expansionState = mutableMapOf<S, BooleanProperty>()
+    private val expandedNodeCache = WeakHashMap<S, Node>()
+    private val expansionState = WeakHashMap<S, BooleanProperty>()
 
     init {
         addClass("expander-column")

@@ -409,7 +409,6 @@
         <javafx.version>21.0.13</javafx.version>
 
         <org.glassfish.javax.json.version>1.1.2</org.glassfish.javax.json.version>
-        <org.apache.httpcomponents.httpclient.version>4.5.13</org.apache.httpcomponents.httpclient.version>
         <org.apache.httpcomponents.httpclient5.version>5.6.5</org.apache.httpcomponents.httpclient5.version>
         <kotlinx.coroutines.version>1.10.2</kotlinx.coroutines.version>
         <kotlinx.serialization.version>1.11.0</kotlinx.serialization.version>
