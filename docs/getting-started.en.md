@@ -15,14 +15,14 @@ To *build the framework itself* from source, use a JDK 21 toolchain
 
 ## Maven
 
-Add the framework dependency (current release: `2.1.1`, published to Maven
+Add the framework dependency (current release: `2.1.2`, published to Maven
 Central under the fork's `io.github.ys-kalyakin` namespace):
 
 ```xml
 <dependency>
     <groupId>io.github.ys-kalyakin</groupId>
     <artifactId>tornadofx</artifactId>
-    <version>2.1.1</version>
+    <version>2.1.2</version>
 </dependency>
 ```
 
@@ -50,7 +50,7 @@ inline framework calls:
 
 ```groovy
 dependencies {
-    implementation 'io.github.ys-kalyakin:tornadofx:2.1.1'
+    implementation 'io.github.ys-kalyakin:tornadofx:2.1.2'
     implementation 'org.openjfx:javafx-controls:21:linux'
 }
 
