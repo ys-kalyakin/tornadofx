@@ -27,12 +27,14 @@ class MyController : Controller() {
 `setBasicAuth` применяет учётные данные превентивно через auth-контекст
 (`HttpURLBasicAuthContext` / `DigestAuthContext`); basic auth отправляется до
 запроса сервера, поэтому round-trip на challenge не нужен.
+`setDigestAuth("user", "secret")` включает Digest-аутентификацию: auth-контекст
+сам обрабатывает challenge и повторный запрос для обоих движков.
 
 ## Запросы
 
-Методы GET, POST, PUT, PATCH, DELETE и HEAD принимают путь (разрешается
-относительно `baseURI`), опциональные данные (`JsonValue`, `JsonModel` или
-`InputStream`) и процессор запроса:
+Методы GET, POST, PUT, PATCH и DELETE принимают путь (разрешается относительно
+`baseURI`), опциональные данные (`JsonValue`, `JsonModel` или `InputStream`) и
+процессор запроса. HEAD принимает путь и процессор запроса:
 
 ```kotlin
 fun loadCustomers(): ObservableList<Customer> =

@@ -2,9 +2,9 @@
 
 ## Workspace
 
-`Workspace` is an application shell with a header (back/forward navigation,
-save, create, delete, refresh and close buttons), a docked content area and a
-status bar. It is itself a `View`, so it participates in DI and scopes.
+`Workspace` is an application shell with a header (back/forward navigation and
+save, create, delete, refresh buttons) and a docked content area. It is itself
+a `View`, so it participates in DI and scopes.
 
 The quickest way to get one is `WorkspaceApp`, which docks your initial View:
 
@@ -26,8 +26,8 @@ class MyApp : App(MainWorkspace::class, Styles::class)
 
 Docked views drive the header buttons: `savableWhen { }` enables the save
 button and `whenSaved { }` runs on click — likewise `creatableWhen/whenCreated`,
-`deletableWhen/whenDeleted`, `refreshableWhen/whenRefreshed` and
-`closeableWhen`:
+`deletableWhen/whenDeleted` and `refreshableWhen/whenRefreshed`. In Tabs
+navigation mode, `closeableWhen` controls whether the view's tab can be closed:
 
 ```kotlin
 class PersonView : View("Person") {

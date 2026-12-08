@@ -3,8 +3,8 @@
 ## Workspace
 
 `Workspace` — оболочка приложения с заголовком (навигация назад/вперёд,
-кнопки save, create, delete, refresh и close), областью докнутого содержимого
-и статус-баром. Сам он является `View`, поэтому участвует в DI и скоупах.
+кнопки save, create, delete и refresh) и областью докнутого содержимого.
+Сам он является `View`, поэтому участвует в DI и скоупах.
 
 Быстрейший способ получить оболочку — `WorkspaceApp`, который докает
 начальный View:
@@ -28,8 +28,9 @@ class MyApp : App(MainWorkspace::class, Styles::class)
 
 Докнутые View управляют кнопками заголовка: `savableWhen { }` включает кнопку
 save, а `whenSaved { }` выполняется по нажатию — аналогично
-`creatableWhen/whenCreated`, `deletableWhen/whenDeleted`,
-`refreshableWhen/whenRefreshed` и `closeableWhen`:
+`creatableWhen/whenCreated`, `deletableWhen/whenDeleted` и
+`refreshableWhen/whenRefreshed`. В режиме навигации Tabs `closeableWhen`
+управляет доступностью закрытия вкладки View:
 
 ```kotlin
 class PersonView : View("Person") {

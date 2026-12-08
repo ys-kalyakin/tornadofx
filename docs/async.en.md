@@ -67,9 +67,9 @@ runAsync { heavyComputation() }
     .fail { showError(it) }
 ```
 
-The framework shuts its thread pools down cleanly when the application stops
-(`ShutdownExecutor`), so you do not need to manage executor lifecycles in
-normal applications.
+The framework shuts its worker thread pools down when the application stops,
+so you do not need to manage executor lifecycles in normal applications. Use
+`beforeShutdown { }` for your own shutdown cleanup.
 
 ## Coroutines
 

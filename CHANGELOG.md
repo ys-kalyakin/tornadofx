@@ -1,6 +1,49 @@
 # Change Log
 
-## [2.0.1] — unreleased
+## [2.1.2] — unreleased
+
+### Added
+
+- `Rest.head(path)` for HTTP HEAD requests.
+
+### Fixed
+
+- Classic `runAsync`/`task` works again without kotlinx-coroutines on the
+  runtime classpath.
+- `Component.unsubscribe` removes only the requested subscription and no
+  longer resurrects it after dock/undock.
+- Locale fallback works again: a missing country variant falls back to the
+  language bundle instead of replacing every message with `[key]`.
+- Digest authentication uses one correct `nc` value, sends `qop`/`cnonce`,
+  includes the query string in the digest URI, and strips quotes from
+  `nextnonce`.
+- `Rest.Response.ok` accepts every 2xx status; response headers are
+  case-insensitive and keep repeated values; `HttpClientEngine.reset` closes
+  the previous client.
+- `UIComponent.close` closes a tab instead of the application window; modal and
+  internal-window titles are unbound on close; the workspace title and header
+  buttons are unbound when the last tab closes.
+- `Tab.visibleWhen` can show a hidden tab again.
+- `MutableList.swap(itemOne, itemTwo)` validates both items before modifying
+  the list.
+- The reflective `getChildren` fallback no longer throws under JPMS when
+  decorating unskinned controls.
+- Cell and expander caches no longer retain removed items; Slideshow timers are
+  daemon and cancel when detached.
+- `makeAutocompletable` is documented to be called before the ComboBox is
+  shown.
+
+## [2.1.1] — 2026-11-09
+
+### Fixed
+
+- `moveUpAll`/`moveDownAll` no longer throw `ConcurrentModificationException`
+  and keep their documented order.
+- `DataGrid.cellFragment` accepts any `DataGridCellFragment<T>` subtype.
+- EventBus drops invalidated registrations and scope entries, so dock/undock
+  cycles do not grow the registry.
+
+## [2.1.0] — 2026-11-08
 
 ### Added
 

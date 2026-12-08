@@ -28,12 +28,14 @@ class MyController : Controller() {
 `setBasicAuth` applies credentials pre-emptively through an auth context
 (`HttpURLBasicAuthContext` / `DigestAuthContext`); basic auth is applied before
 the server asks for it, so requests do not need a challenge round-trip.
+`setDigestAuth("user", "secret")` enables Digest authentication; the auth
+context handles the challenge and retry for both engines.
 
 ## Requests
 
-Methods for GET, POST, PUT, PATCH, DELETE and HEAD accept a path (resolved
-against `baseURI`), optional data (`JsonValue`, `JsonModel` or `InputStream`)
-and a request processor:
+Methods for GET, POST, PUT, PATCH and DELETE accept a path (resolved against
+`baseURI`), optional data (`JsonValue`, `JsonModel` or `InputStream`) and a
+request processor. HEAD accepts a path and a request processor:
 
 ```kotlin
 fun loadCustomers(): ObservableList<Customer> =
