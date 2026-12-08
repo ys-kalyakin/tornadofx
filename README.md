@@ -65,6 +65,7 @@ You also need a full rebuild of your code after a version upgrade. If you run in
 ## Getting started
 
 - [Guide](https://ys-kalyakin.github.io/tornadofx/) — documentation for this fork (English/Russian, switchable)
+- [Support policy](https://ys-kalyakin.github.io/tornadofx/support-policy/) — supported JDK/JavaFX matrix, JPMS module name, API compatibility
 - [Changelog](CHANGELOG.md)
 - [Screencasts](https://www.youtube.com/user/MrEdvinsyse)
 - [Slack](https://kotlinlang.slack.com/messages/tornadofx/details/)

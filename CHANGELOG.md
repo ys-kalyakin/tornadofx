@@ -1,5 +1,21 @@
 # Change Log
 
+## [Unreleased]
+
+### Added
+
+- Stable JPMS module name `tornadofx` via `Automatic-Module-Name`; the jar can
+  now be consumed on the module path and used in jlink-based setups.
+- Public API binary/source compatibility gate (`japicmp`) on `verify`,
+  comparing each release candidate with the latest published release. Major
+  releases can opt out with `-Djapicmp.breakBuild=false` after documenting the
+  break.
+- CI matrix for Linux, Windows, and macOS builds, plus JDK 17/21 + JavaFX 21
+  and JDK 25 + JavaFX 25 runtime jobs.
+- [Support policy](docs/support-policy.en.md) page (English/Russian) covering
+  the JDK/JavaFX matrix, the JavaFX override recipe, the JPMS module name, and
+  the compatibility policy.
+
 ## [2.1.2] — 2026-12-08
 
 ### Added

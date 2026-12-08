@@ -6,7 +6,7 @@ on:
 
 jobs:
   test-headless:
-    name: Default suite (headless)
+    name: Verify (headless)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,8 +18,85 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Run default test suite headless (Monocle)
-        run: ./mvnw -B test -Pheadless
+      - name: Run headless verify (tests, packaging, API gate)
+        run: ./mvnw -B verify -Pheadless
+
+  build-matrix:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Corretto)
+        uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '21'
+          cache: maven
+
+      - name: Build and package
+        shell: bash
+        run: bash ./mvnw -B -DskipTests package
+
+      - name: Verify JPMS module name
+        shell: bash
+        run: |
+          jar_file="$(ls -t "$PWD"/target/tornadofx-*.jar | grep -v -- '-sources.jar$' | grep -v -- '-javadoc.jar$' | head -n 1)"
+          tmp="$(mktemp -d)"
+          (cd "$tmp" && jar --extract --file "$jar_file" META-INF/MANIFEST.MF)
+          grep -q '^Automatic-Module-Name: tornadofx' "$tmp/META-INF/MANIFEST.MF"
+          rm -rf "$tmp"
+
+      - name: Install Xvfb
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
+      - name: Verify module path
+        if: runner.os == 'Linux'
+        shell: bash
+        run: xvfb-run -a ./scripts/verify-module-path.sh
+
+  runtime-compatibility:
+    name: Runtime (JDK ${{ matrix.java }}, JavaFX ${{ matrix.javafx }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - java: '17'
+            javafx: '21.0.13'
+            mode: headless
+          - java: '21'
+            javafx: '21.0.13'
+            mode: headless
+          - java: '25'
+            javafx: '25'
+            mode: xvfb
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java }} (Corretto)
+        uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Install Xvfb
+        if: matrix.mode == 'xvfb'
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
+      - name: Run full headless suite
+        if: matrix.mode == 'headless'
+        run: bash ./mvnw -B test -Pheadless -Djavafx.version=${{ matrix.javafx }}
+
+      - name: Run JavaFX 25 smoke test under Xvfb
+        if: matrix.mode == 'xvfb'
+        run: xvfb-run -a bash ./mvnw -B -Dtest=PlatformSmokeTest test -Djavafx.version=${{ matrix.javafx }}
 
   quarantine:
     name: Quarantined tests (non-blocking)

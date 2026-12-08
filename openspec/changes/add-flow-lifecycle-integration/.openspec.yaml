@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-09
+goal: "Wave 3: modern Kotlin — lifecycle-bound CoroutineScope and Flow/StateFlow
+  bridges to JavaFX properties and observable collections"

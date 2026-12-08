@@ -26,6 +26,20 @@ should stay on 1.7.20. Every breaking change below mirrors the
   declare the `org.openjfx` modules you use (see
   [Getting started](getting-started.md#maven)).
 
+## JavaFX 25 and the compatibility gate
+
+- JavaFX 21 remains the minimum baseline. **JavaFX 25 requires JDK 23 or
+  newer** because its jars are Java 23 class files; it cannot run on JDK 17/21.
+- To use JavaFX 25, declare the OpenJFX modules your application uses directly
+  with version 25 (Maven/Gradle) — the framework's transitive JavaFX 21
+  dependency does not force a downgrade. See the
+  [support policy](support-policy.md#choosing-the-javafx-line).
+- The jar declares the stable JPMS module name `tornadofx`; classpath
+  consumption is unchanged.
+- Minor and patch releases keep the `japicmp` binary-compatibility gate on
+  `mvn verify`. Intentional breaks are reserved for major releases and must be
+  recorded here and in the change log.
+
 ## Kotlin 2.x (K2)
 
 - The framework is built with Kotlin 2 and `jvmTarget` 17.

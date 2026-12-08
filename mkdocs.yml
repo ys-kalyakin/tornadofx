@@ -65,6 +65,7 @@ nav:
   - Diagnostics: diagnostics.md
   - Validation: validation.md
   - Testing: testing.md
+  - Support policy: support-policy.md
   - Migration from 1.7.20: migration.md
 
 markdown_extensions:

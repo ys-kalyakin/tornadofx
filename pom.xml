@@ -264,6 +264,13 @@
             <plugin>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>${maven.jar.version}</version>
+                <configuration>
+                    <archive>
+                        <manifestEntries>
+                            <Automatic-Module-Name>tornadofx</Automatic-Module-Name>
+                        </manifestEntries>
+                    </archive>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -275,6 +282,36 @@
                         <goals>
                             <goal>javadoc</goal>
                             <goal>jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>com.github.siom79.japicmp</groupId>
+                <artifactId>japicmp-maven-plugin</artifactId>
+                <version>${japicmp.version}</version>
+                <configuration>
+                    <parameter>
+                        <onlyModified>true</onlyModified>
+                        <ignoreMissingClasses>true</ignoreMissingClasses>
+                        <excludes>
+                            <!-- Kotlin-generated lambda/inlined classes; not public API. -->
+                            <exclude>tornadofx.*lambda*</exclude>
+                            <exclude>tornadofx.Component$unsubscribe$1</exclude>
+                            <!-- Kotlin internal members expose a public mangled name; not public API. -->
+                            <exclude>tornadofx.DataGrid#getGraphicCache$tornadofx()</exclude>
+                            <exclude>tornadofx.DataGrid#setGraphicCache$tornadofx(java.util.Map)</exclude>
+                        </excludes>
+                        <breakBuildOnBinaryIncompatibleModifications>${japicmp.breakBuild}</breakBuildOnBinaryIncompatibleModifications>
+                        <breakBuildOnSourceIncompatibleModifications>${japicmp.breakBuild}</breakBuildOnSourceIncompatibleModifications>
+                    </parameter>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>api-compatibility</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>cmp</goal>
                         </goals>
                     </execution>
                 </executions>
@@ -426,6 +463,9 @@
         <!-- Signing is opt-in: releases pass -Dgpg.skip=false (CI and runbook). -->
         <gpg.skip>true</gpg.skip>
         <maven.surefire.version>3.6.1</maven.surefire.version>
+        <japicmp.version>0.27.0</japicmp.version>
+        <!-- Major releases may set -Djapicmp.breakBuild=false after documenting the break. -->
+        <japicmp.breakBuild>true</japicmp.breakBuild>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>

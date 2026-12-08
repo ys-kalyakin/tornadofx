@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-09
+goal: "Wave 1: platform trust — JavaFX 21/25 and JDK 17/21/25 compatibility,
+  JPMS module identity, cross-platform CI, API binary-compatibility gate"
