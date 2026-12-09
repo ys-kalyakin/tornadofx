@@ -30,7 +30,7 @@ gradlew.bat :starter:run
 его против локально опубликованного snapshot, переопределите версию:
 
 ```bash
-./gradlew :starter:run -PtornadofxVersion=2.1.3-SNAPSHOT
+./gradlew :starter:run -PtornadofxVersion=2.1.4-SNAPSHOT
 ```
 
 Версия задана в `samples/gradle.properties`; её же можно изменить после

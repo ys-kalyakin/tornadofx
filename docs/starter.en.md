@@ -29,7 +29,7 @@ The starter resolves TornadoFX `2.1.3` from Maven Central by default. To run it
 against a locally published snapshot, override the version:
 
 ```bash
-./gradlew :starter:run -PtornadofxVersion=2.1.3-SNAPSHOT
+./gradlew :starter:run -PtornadofxVersion=2.1.4-SNAPSHOT
 ```
 
 The version is declared in `samples/gradle.properties`, so you can also edit it
