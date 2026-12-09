@@ -19,6 +19,9 @@
   reference showcase, and a modular packaging sample with jlink/jpackage
   recipes and CI coverage.
 - Starter, showcase, and packaging guides (English/Russian).
+- Lifecycle-bound `UIComponent.lifecycleScope`, `Flow.collectAsObservableList`,
+  and `StateFlow.asProperty` coroutine bridges. The new APIs are opt-in; classic
+  `runAsync`/`task` usage still works without kotlinx-coroutines.
 
 ## [2.1.2] — 2026-12-08
 

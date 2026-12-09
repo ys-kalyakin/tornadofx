@@ -152,3 +152,80 @@ val download = runAsync(status) {
 // From anywhere, later:
 download.cancel()   // the body stops at its next suspension point
 ```
+
+## Lifecycle-bound component scope
+
+Every `UIComponent` exposes `lifecycleScope`, a `CoroutineScope` tied to the
+component's UI lifecycle. The scope uses a `SupervisorJob` and
+`Dispatchers.Default`; launch background work from it instead of creating a
+detached scope:
+
+```kotlin
+class CustomerView : View() {
+    private val controller: CustomerController by inject()
+    private val customers = FXCollections.observableArrayList<Customer>()
+
+    override val root = tableview(customers) {
+        column("Name", Customer::name)
+    }
+
+    init {
+        controller.customerFlow.collectAsObservableList(lifecycleScope, customers)
+    }
+}
+```
+
+The scope is cancelled when the component is undocked, its window closes, or
+it is uninitialized. All child coroutines are cancelled with it, so you do not
+need to track and cancel them manually. Docking the component again creates a
+fresh scope; a reference to the old, cancelled scope stays cancelled.
+
+The default dispatcher is `Dispatchers.Default`, which is suitable for CPU
+work. Switch to `Dispatchers.IO` for blocking calls:
+
+```kotlin
+lifecycleScope.launch {
+    val customers = withContext(Dispatchers.IO) { api.loadCustomersBlocking() }
+    customerTable.items = customers.asObservable()
+}
+```
+
+A manually cancelled scope also stops the Flow bridges below. If you cancel
+and then need a new scope while the component is still docked, access
+`lifecycleScope` again after the cancellation.
+
+## Flow and StateFlow bridges
+
+`collectAsObservableList` collects a `Flow` in the supplied scope and appends
+each item to a JavaFX `ObservableList` on the FX application thread. The list
+is returned immediately; collection runs asynchronously:
+
+```kotlin
+val customers = FXCollections.observableArrayList<Customer>()
+controller.customerFlow.collectAsObservableList(lifecycleScope, customers)
+```
+
+Each emission appends one item. If you have a Flow of complete snapshots,
+map it first, or use a list-replacement helper in your own code. Cancelling the
+scope stops collection; an emission that is already in flight is checked
+before it touches the list.
+
+`asProperty` exposes a `StateFlow` as a read-only JavaFX property. The property
+starts with the StateFlow's current value and follows later updates on the FX
+thread:
+
+```kotlin
+class StatusView : View() {
+    private val controller: StatusController by inject()
+    private val status = controller.status.asProperty(lifecycleScope)
+
+    override val root = vbox {
+        label(status)
+    }
+}
+```
+
+The property is read-only by design; use a `MutableStateFlow` in the view
+model and send changes through it. Both bridges are part of the opt-in
+coroutine API: consumers that only use classic `runAsync`/`task` still do not
+need kotlinx-coroutines on the runtime classpath.

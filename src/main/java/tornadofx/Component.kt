@@ -507,6 +507,21 @@ abstract class UIComponent(viewTitle: String? = "", icon: Node? = null) : Compon
 
     var onDockListeners: MutableList<(UIComponent) -> Unit>? = null
     var onUndockListeners: MutableList<(UIComponent) -> Unit>? = null
+    private val undockActions = mutableListOf<() -> Unit>()
+
+    internal fun addUndockAction(action: () -> Unit) {
+        synchronized(undockActions) { undockActions.add(action) }
+    }
+
+    private fun runUndockActions() {
+        val actions = synchronized(undockActions) {
+            val copy = undockActions.toList()
+            undockActions.clear()
+            copy
+        }
+        actions.forEach { it() }
+    }
+
     val accelerators = HashMap<KeyCombination, () -> Unit>()
 
     fun disableSave() {
@@ -594,6 +609,7 @@ abstract class UIComponent(viewTitle: String? = "", icon: Node? = null) : Compon
     }
 
     internal fun unInit() {
+        runUndockActions()
         if (!isInitialized) return
         root.properties.remove(UI_COMPONENT_PROPERTY)
         root.parentProperty().removeListener(rootParentChangeListener)
@@ -750,8 +766,14 @@ abstract class UIComponent(viewTitle: String? = "", icon: Node? = null) : Compon
         detachLocalEventBusListeners()
         (isDockedProperty as SimpleBooleanProperty).value = false
         disableAccelerators()
-        onUndock()
-        onUndockListeners?.forEach { it.invoke(this) }
+        runUndockActions()
+        try {
+            onUndock()
+            onUndockListeners?.forEach { it.invoke(this) }
+        } finally {
+            // A callback may have accessed lifecycleScope and created a new scope.
+            runUndockActions()
+        }
     }
 
 

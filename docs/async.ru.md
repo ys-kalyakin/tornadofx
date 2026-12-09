@@ -153,3 +153,80 @@ val download = runAsync(status) {
 // Позже, откуда угодно:
 download.cancel()   // тело остановится в ближайшей точке приостановки
 ```
+
+## Scope, привязанный к lifecycle
+
+У каждого `UIComponent` есть `lifecycleScope` — `CoroutineScope`, связанный
+с жизненным циклом компонента. Scope использует `SupervisorJob` и
+`Dispatchers.Default`; запускайте фоновую работу из него, а не создавайте
+отдельный scope:
+
+```kotlin
+class CustomerView : View() {
+    private val controller: CustomerController by inject()
+    private val customers = FXCollections.observableArrayList<Customer>()
+
+    override val root = tableview(customers) {
+        column("Name", Customer::name)
+    }
+
+    init {
+        controller.customerFlow.collectAsObservableList(lifecycleScope, customers)
+    }
+}
+```
+
+Scope отменяется при undock компонента, закрытии его окна или uninit. Вместе
+с ним отменяются все дочерние корутины, поэтому вручную отслеживать и
+отменять их не нужно. При повторном dock создаётся новый scope; ссылка на
+старый отменённый scope остаётся отменённой.
+
+Диспетчер по умолчанию — `Dispatchers.Default`, он подходит для CPU-работы.
+Для блокирующих вызовов переключайтесь на `Dispatchers.IO`:
+
+```kotlin
+lifecycleScope.launch {
+    val customers = withContext(Dispatchers.IO) { api.loadCustomersBlocking() }
+    customerTable.items = customers.asObservable()
+}
+```
+
+Ручная отмена scope также останавливает Flow-мосты ниже. Если после отмены
+нужен новый scope, а компонент всё ещё docked, обратитесь к `lifecycleScope`
+ещё раз.
+
+## Мосты Flow и StateFlow
+
+`collectAsObservableList` собирает `Flow` в переданном scope и добавляет
+каждый элемент в JavaFX `ObservableList` в FX-потоке. Список возвращается
+сразу, сбор идёт асинхронно:
+
+```kotlin
+val customers = FXCollections.observableArrayList<Customer>()
+controller.customerFlow.collectAsObservableList(lifecycleScope, customers)
+```
+
+Каждая эмиссия добавляет один элемент. Если Flow отдаёт целые снимки,
+сначала сделайте `map`, либо используйте собственный helper замены списка.
+Отмена scope останавливает сбор; эмиссия, которая уже находится в полёте,
+проверяется перед изменением списка.
+
+`asProperty` представляет `StateFlow` как read-only JavaFX property. Свойство
+сразу получает текущее значение StateFlow и следует за обновлениями в
+FX-потоке:
+
+```kotlin
+class StatusView : View() {
+    private val controller: StatusController by inject()
+    private val status = controller.status.asProperty(lifecycleScope)
+
+    override val root = vbox {
+        label(status)
+    }
+}
+```
+
+Свойство намеренно read-only; меняйте `MutableStateFlow` во view model.
+Оба моста относятся к опциональному корутинному API: потребителям, которые
+используют только классические `runAsync`/`task`, kotlinx-coroutines в
+runtime по-прежнему не нужен.
