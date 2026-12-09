@@ -60,6 +60,98 @@ jobs:
         shell: bash
         run: xvfb-run -a ./scripts/verify-module-path.sh
 
+  samples:
+    name: Samples (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Corretto)
+        uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '21'
+          cache: maven
+
+      - name: Resolve project version
+        shell: bash
+        run: echo "TORNADOFX_VERSION=$(bash ./mvnw -q -DforceStdout help:evaluate -Dexpression=project.version)" >> "$GITHUB_ENV"
+
+      - name: Install core snapshot
+        shell: bash
+        run: bash ./mvnw -B -DskipTests -Djapicmp.skip=true install
+
+      - name: Build samples with UI tests (Linux)
+        if: runner.os == 'Linux'
+        working-directory: samples
+        shell: bash
+        run: bash ./gradlew build -PtornadofxVersion="$TORNADOFX_VERSION"
+
+      - name: Build samples without UI tests (Windows/macOS)
+        if: runner.os != 'Linux'
+        working-directory: samples
+        shell: bash
+        run: bash ./gradlew build -x test -PtornadofxVersion="$TORNADOFX_VERSION"
+
+  packaging:
+    name: Packaging (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Corretto)
+        uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '21'
+          cache: maven
+
+      - name: Resolve project version
+        shell: bash
+        run: echo "TORNADOFX_VERSION=$(bash ./mvnw -q -DforceStdout help:evaluate -Dexpression=project.version)" >> "$GITHUB_ENV"
+
+      - name: Install core snapshot
+        shell: bash
+        run: bash ./mvnw -B -DskipTests -Djapicmp.skip=true install
+
+      - name: Build runtime and application image
+        working-directory: samples
+        shell: bash
+        run: bash ./gradlew :packaging:jlink :packaging:jpackage :packaging:verifyPackaging -PtornadofxVersion="$TORNADOFX_VERSION"
+
+      - name: Install Xvfb
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
+      - name: Smoke start application image (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          JAVA_TOOL_OPTIONS: -Dprism.order=sw
+        run: xvfb-run -a ./samples/packaging/build/jpackage/TornadoFXPackaging/bin/TornadoFXPackaging --smoke
+
+      - name: Smoke start application image (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          JAVA_TOOL_OPTIONS: -Dprism.order=sw
+        run: ./samples/packaging/build/jpackage/TornadoFXPackaging/TornadoFXPackaging.exe --smoke
+
+      - name: Smoke start application image (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          JAVA_TOOL_OPTIONS: -Dprism.order=sw
+        run: ./samples/packaging/build/jpackage/TornadoFXPackaging.app/Contents/MacOS/TornadoFXPackaging --smoke
+
   runtime-compatibility:
     name: Runtime (JDK ${{ matrix.java }}, JavaFX ${{ matrix.javafx }})
     runs-on: ubuntu-latest

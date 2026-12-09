@@ -65,6 +65,8 @@ You also need a full rebuild of your code after a version upgrade. If you run in
 ## Getting started
 
 - [Guide](https://ys-kalyakin.github.io/tornadofx/) — documentation for this fork (English/Russian, switchable)
+- [Starter application](samples/starter/) — copyable Gradle Kotlin DSL project with a headless TestFX test
+- [Packaging guide](https://ys-kalyakin.github.io/tornadofx/packaging/) — jlink and jpackage recipes
 - [Support policy](https://ys-kalyakin.github.io/tornadofx/support-policy/) — supported JDK/JavaFX matrix, JPMS module name, API compatibility
 - [Changelog](CHANGELOG.md)
 - [Screencasts](https://www.youtube.com/user/MrEdvinsyse)
@@ -72,7 +74,6 @@ You also need a full rebuild of your code after a version upgrade. If you run in
 - [Stack Overflow](http://stackoverflow.com/questions/ask?tags=tornadofx)
 - [IntelliJ IDEA Plugin](https://github.com/edvin/tornadofx-idea-plugin) 
 - [Example Application](https://github.com/edvin/tornadofx-samples) 
-- [Maven QuickStart Archetype](https://github.com/edvin/tornadofx-quickstart-archetype) — upstream resource; it scaffolds projects with the old `no.tornado` coordinates, not this fork
 - [Legacy 1.7.x wiki](https://github.com/edvin/tornadofx/wiki) — documentation for the upstream 1.7.x line
 
 ### Add TornadoFX to your project

@@ -48,6 +48,9 @@ plugins:
 nav:
   - Home: index.md
   - Getting started: getting-started.md
+  - Starter application: starter.md
+  - Showcase application: showcase.md
+  - Packaging: packaging.md
   - Views & DI: views.md
   - Type-safe builders: builders.md
   - Items & controls: items-controls.md

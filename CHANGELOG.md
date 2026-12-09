@@ -15,6 +15,10 @@
 - [Support policy](docs/support-policy.en.md) page (English/Russian) covering
   the JDK/JavaFX matrix, the JavaFX override recipe, the JPMS module name, and
   the compatibility policy.
+- Gradle Kotlin DSL samples: a copyable starter with a headless TestFX test, a
+  reference showcase, and a modular packaging sample with jlink/jpackage
+  recipes and CI coverage.
+- Starter, showcase, and packaging guides (English/Russian).
 
 ## [2.1.2] — 2026-12-08
 

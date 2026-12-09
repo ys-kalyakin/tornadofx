@@ -21,3 +21,8 @@ example-table.png
 # Documentation site build output and local Python environment
 site/
 .venv/
+
+# Gradle samples
+samples/.gradle/
+samples/build/
+samples/*/build/
