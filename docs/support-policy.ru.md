@@ -32,7 +32,7 @@ TornadoFX объявляет JavaFX 21 транзитивной зависимо
     <dependency>
         <groupId>io.github.ys-kalyakin</groupId>
         <artifactId>tornadofx</artifactId>
-        <version>2.1.2</version>
+        <version>2.1.3</version>
     </dependency>
 
     <dependency>
@@ -61,8 +61,8 @@ Gradle: используйте OpenJFX Gradle plugin или объявите м�
 `Automatic-Module-Name`:
 
 ```text
-$ jar --describe-module --file tornadofx-2.1.2.jar
-tornadofx@2.1.2 automatic
+$ jar --describe-module --file tornadofx-2.1.3.jar
+tornadofx@2.1.3 automatic
 ...
 ```
 

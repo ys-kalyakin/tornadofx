@@ -16,14 +16,14 @@
 
 ## Maven
 
-Подключите зависимость фреймворка (текущий релиз: `2.1.2`, опубликован в Maven
+Подключите зависимость фреймворка (текущий релиз: `2.1.3`, опубликован в Maven
 Central под неймспейсом форка `io.github.ys-kalyakin`):
 
 ```xml
 <dependency>
     <groupId>io.github.ys-kalyakin</groupId>
     <artifactId>tornadofx</artifactId>
-    <version>2.1.2</version>
+    <version>2.1.3</version>
 </dependency>
 ```
 
@@ -51,7 +51,7 @@ Central под неймспейсом форка `io.github.ys-kalyakin`):
 
 ```groovy
 dependencies {
-    implementation 'io.github.ys-kalyakin:tornadofx:2.1.2'
+    implementation 'io.github.ys-kalyakin:tornadofx:2.1.3'
     implementation 'org.openjfx:javafx-controls:21:linux'
 }
 

@@ -25,7 +25,7 @@ cd samples
 gradlew.bat :starter:run
 ```
 
-The starter resolves TornadoFX `2.1.2` from Maven Central by default. To run it
+The starter resolves TornadoFX `2.1.3` from Maven Central by default. To run it
 against a locally published snapshot, override the version:
 
 ```bash

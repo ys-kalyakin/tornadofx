@@ -32,7 +32,7 @@ Maven example for a Linux build:
     <dependency>
         <groupId>io.github.ys-kalyakin</groupId>
         <artifactId>tornadofx</artifactId>
-        <version>2.1.2</version>
+        <version>2.1.3</version>
     </dependency>
 
     <dependency>
@@ -61,8 +61,8 @@ The published jar declares the stable JPMS module name **`tornadofx`** via
 `Automatic-Module-Name`:
 
 ```text
-$ jar --describe-module --file tornadofx-2.1.2.jar
-tornadofx@2.1.2 automatic
+$ jar --describe-module --file tornadofx-2.1.3.jar
+tornadofx@2.1.3 automatic
 ...
 ```
 
